@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProjectStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum SkillStatus {
+  MAITRISE
+  EN_PRATIQUE
+  EN_APPRENTISSAGE
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model User {
+  id               String   @id @default(uuid()) @db.Uuid
+  email            String   @unique
+  motDePasseHache  String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Project {
+  id                    String               @id @default(uuid()) @db.Uuid
+  titre                 String
+  slug                  String               @unique
+  descriptionCourte     String
+  descriptionDetaillee  String               @db.Text
+  categorieId           String               @db.Uuid
+  categorie             Category             @relation(fields: [categorieId], references: [id])
+  imagePrincipale       String
+  lienGithub            String?
+  lienDemo              String?
+  dateRealisation       DateTime
+  statut                ProjectStatus        @default(DRAFT)
+  ordre                 Int                  @default(0)
+  images                ProjectImage[]
+  technologies          ProjectTechnology[]
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+}
+
+model ProjectImage {
+  id         String   @id @default(uuid()) @db.Uuid
+  projetId   String   @db.Uuid
+  projet     Project  @relation(fields: [projetId], references: [id], onDelete: Cascade)
+  url        String
+  texteAlt   String?
+  ordre      Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Technology {
+  id         String               @id @default(uuid()) @db.Uuid
+  nom        String               @unique
+  projets    ProjectTechnology[]
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+}
+
+model ProjectTechnology {
+  projetId       String     @db.Uuid
+  projet         Project    @relation(fields: [projetId], references: [id], onDelete: Cascade)
+  technologieId  String     @db.Uuid
+  technologie    Technology @relation(fields: [technologieId], references: [id], onDelete: Cascade)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@id([projetId, technologieId])
+  @@index([technologieId])
+}
+
+model Skill {
+  id          String      @id @default(uuid()) @db.Uuid
+  nom         String
+  categorieId String      @db.Uuid
+  categorie   Category    @relation(fields: [categorieId], references: [id])
+  statut      SkillStatus
+  ordre       Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Category {
+  id          String    @id @default(uuid()) @db.Uuid
+  nom         String    @unique
+  projets     Project[]
+  competences Skill[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Article {
+  id               String        @id @default(uuid()) @db.Uuid
+  titre            String
+  slug             String        @unique
+  contenu          String        @db.Text
+  statut           ArticleStatus @default(DRAFT)
+  datePublication  DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
+
+model Message {
+  id         String   @id @default(uuid()) @db.Uuid
+  nom        String
+  email      String
+  message    String   @db.Text
+  lu         Boolean  @default(false)
+  date       DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Profile {
+  id          String   @id @default(uuid()) @db.Uuid
+  nom         String?
+  biographie  String?  @db.Text
+  photo       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SocialLink {
+  id         String   @id @default(uuid()) @db.Uuid
+  nom        String
+  url        String
+  ordre      Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
