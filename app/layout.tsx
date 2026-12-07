@@ -4,6 +4,8 @@ import {
   JetBrains_Mono,
   Playfair_Display,
 } from "next/font/google";
+import EnTete from "@/components/EnTete";
+import PiedDePage from "@/components/PiedDePage";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -33,7 +35,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="fr"
       className={`${dmSans.variable} ${playfairDisplay.variable} ${jetBrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-screen flex flex-col">
+        <EnTete />
+        <main className="flex-1">{children}</main>
+        <PiedDePage />
+      </body>
     </html>
   );
 }
