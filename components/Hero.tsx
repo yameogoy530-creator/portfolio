@@ -5,7 +5,7 @@ import Conteneur from "@/components/Conteneur";
 export default function Hero() {
   return (
     <section className="flex min-h-full items-center py-14 sm:py-20">
-      <Conteneur className="animation-apparition grid items-center gap-14 lg:grid-cols-[1.05fr_0.8fr] lg:gap-20">
+      <Conteneur className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.8fr] lg:gap-20">
         <div>
           <p className="mb-6 font-mono text-xs uppercase tracking-[0.18em] text-aubergine sm:text-sm">
             ÉTUDIANT EN INFORMATIQUE DE GESTION
