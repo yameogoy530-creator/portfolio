@@ -1,5 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import Conteneur from "@/components/Conteneur";
+import CarteProjet from "@/components/CarteProjet";
+import { prisma } from "@/lib/prisma";
 
 export default function SectionProjets() {
   return (
@@ -26,15 +29,73 @@ export default function SectionProjets() {
             Tous les projets
           </Link>
         </div>
-        <div className="rounded-3xl border border-violet/20 bg-lilas p-8 sm:p-12">
-          <p className="font-serif text-2xl text-aubergine sm:text-3xl">
-            Mes projets arrivent bientôt.
-          </p>
-          <p className="mt-4 font-mono text-xs uppercase tracking-[0.16em] text-aubergine/75">
-            Contenu provisoire
-          </p>
-        </div>
+        <Suspense fallback={<ChargementProjets />}>
+          <ProjetsRecents />
+        </Suspense>
       </Conteneur>
     </section>
+  );
+}
+
+function ChargementProjets() {
+  return (
+    <p
+      aria-live="polite"
+      className="rounded-3xl border border-aubergine/10 bg-white/50 p-8 text-aubergine"
+    >
+      Chargement des projets…
+    </p>
+  );
+}
+
+async function ProjetsRecents() {
+  const projets = await prisma.project.findMany({
+    where: { statut: "PUBLISHED" },
+    orderBy: [{ dateRealisation: "desc" }, { ordre: "asc" }],
+    take: 3,
+    select: {
+      slug: true,
+      titre: true,
+      descriptionCourte: true,
+      imagePrincipale: true,
+      categorie: { select: { nom: true } },
+      technologies: {
+        select: {
+          technologie: { select: { nom: true } },
+        },
+      },
+    },
+  });
+
+  if (projets.length === 0) {
+    return (
+      <div className="rounded-3xl border border-violet/20 bg-lilas p-8 sm:p-12">
+        <p className="font-serif text-2xl text-aubergine sm:text-3xl">
+          Mes projets arrivent bientôt.
+        </p>
+        <p className="mt-4 font-mono text-xs uppercase tracking-[0.16em] text-aubergine/75">
+          Contenu provisoire
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {projets.map((projet, index) => (
+        <CarteProjet
+          categorie={projet.categorie.nom}
+          descriptionCourte={projet.descriptionCourte}
+          imagePrincipale={projet.imagePrincipale || null}
+          key={projet.slug}
+          slug={projet.slug}
+          technologies={projet.technologies.map(
+            ({ technologie }) => technologie.nom,
+          )}
+          teinte={index}
+          titre={projet.titre}
+        />
+      ))}
+    </div>
   );
 }

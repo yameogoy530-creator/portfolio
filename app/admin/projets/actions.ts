@@ -11,6 +11,12 @@ const statutProjet = {
   publie: "PUBLISHED",
 } as const;
 
+function actualiserProjetsPublics() {
+  revalidatePath("/", "page");
+  revalidatePath("/projets", "page");
+  revalidatePath("/projets/[slug]", "page");
+}
+
 type ProjetValide = {
   titre: string;
   slug: string;
@@ -267,6 +273,7 @@ export async function creerProjet(
     });
     revalidatePath("/admin/projets");
     revalidatePath("/admin");
+    actualiserProjetsPublics();
 
     return {
       succes:
@@ -330,6 +337,7 @@ export async function modifierProjet(
     });
     revalidatePath("/admin/projets");
     revalidatePath("/admin");
+    actualiserProjetsPublics();
 
     return {
       succes:
@@ -360,6 +368,7 @@ export async function supprimerProjet(
 
   revalidatePath("/admin/projets");
   revalidatePath("/admin");
+  actualiserProjetsPublics();
   redirect("/admin/projets?resultat=suppression");
 }
 
@@ -383,6 +392,7 @@ export async function changerStatutProjet(formData: FormData): Promise<void> {
 
   revalidatePath("/admin/projets");
   revalidatePath("/admin");
+  actualiserProjetsPublics();
   redirect(
     `/admin/projets?resultat=${statut === statutProjet.publie ? "publication" : "brouillon"}`,
   );
