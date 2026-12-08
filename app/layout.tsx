@@ -25,7 +25,10 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Yannick | Portfolio",
+  title: {
+    default: "Yannick | Portfolio",
+    template: "%s | Yannick",
+  },
   description: "Portfolio d'étudiant en informatique de gestion.",
 };
 
