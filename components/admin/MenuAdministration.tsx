@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { signOut } from "@/auth";
+
+const rubriquesBientot = [
+  "Compétences",
+  "Articles",
+  "Messages",
+  "Profil",
+  "Paramètres",
+];
+
+export default function MenuAdministration() {
+  async function deconnecter() {
+    "use server";
+    await signOut({ redirectTo: "/admin/connexion" });
+  }
+
+  return (
+    <aside
+      aria-label="Menu de l'administration"
+      className="w-full border-b border-aubergine/10 bg-white/55 p-5 md:min-h-screen md:w-64 md:border-b-0 md:border-r md:p-6"
+    >
+      <p className="font-mono text-xs uppercase tracking-[0.18em] text-aubergine/65">
+        Administration
+      </p>
+      <nav aria-label="Navigation principale" className="mt-5">
+        <ul className="flex flex-wrap gap-2 md:flex-col">
+          <li>
+            <Link
+              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-aubergine hover:bg-lilas/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet md:w-full"
+              href="/admin"
+            >
+              Tableau de bord
+            </Link>
+          </li>
+          <li>
+            <Link
+              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-aubergine hover:bg-lilas/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet md:w-full"
+              href="/admin/projets"
+            >
+              Projets
+            </Link>
+          </li>
+          {rubriquesBientot.map((rubrique) => (
+            <li
+              className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-aubergine/55"
+              key={rubrique}
+            >
+              <span>{rubrique}</span>
+              <span className="rounded-full bg-lilas/70 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-aubergine/70">
+                Bientôt
+              </span>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <form action={deconnecter} className="mt-5 md:mt-10">
+        <button
+          className="inline-flex min-h-11 items-center justify-center rounded-full border border-aubergine/25 px-4 text-sm font-medium text-aubergine transition-colors hover:border-violet hover:bg-violet hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet"
+          type="submit"
+        >
+          Se déconnecter
+        </button>
+      </form>
+    </aside>
+  );
+}

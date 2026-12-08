@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { io } from "next/cache";
 import Conteneur from "@/components/Conteneur";
-import { auth, signOut } from "@/auth";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
   title: "Administration",
@@ -31,19 +32,28 @@ async function AdministrationContenu() {
     redirect("/admin/connexion");
   }
 
-  async function deconnecter() {
-    "use server";
+  const [projetsTotal, projetsPublies, projetsBrouillons, competences, messages] =
+    await Promise.all([
+      prisma.project.count(),
+      prisma.project.count({ where: { statut: "PUBLISHED" } }),
+      prisma.project.count({ where: { statut: "DRAFT" } }),
+      prisma.skill.count(),
+      prisma.message.count(),
+    ]);
 
-    await signOut({
-      redirectTo: "/admin/connexion",
-    });
-  }
+  const statistiques = [
+    { libelle: "Projets au total", valeur: projetsTotal },
+    { libelle: "Projets publiés", valeur: projetsPublies },
+    { libelle: "Brouillons", valeur: projetsBrouillons },
+    { libelle: "Compétences", valeur: competences },
+    { libelle: "Messages", valeur: messages },
+  ];
 
   return (
-    <Conteneur className="py-16 sm:py-24">
+    <Conteneur className="py-12 sm:py-16">
       <section
         aria-labelledby="administration-titre"
-        className="mx-auto max-w-3xl"
+        className="mx-auto max-w-5xl"
       >
         <p className="mb-6 font-mono text-xs uppercase tracking-[0.18em] text-aubergine/75 sm:text-sm">
           Administration
@@ -55,14 +65,24 @@ async function AdministrationContenu() {
           Bienvenue dans l&apos;administration
           <span className="text-violet">.</span>
         </h1>
-        <form action={deconnecter} className="mt-10">
-          <button
-            className="inline-flex min-h-12 items-center justify-center rounded-full border border-aubergine/30 px-6 py-3 text-sm font-medium text-aubergine transition-colors hover:border-violet hover:bg-violet hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet"
-            type="submit"
-          >
-            Se déconnecter
-          </button>
-        </form>
+        <h2 className="mt-12 font-serif text-2xl text-aubergine">
+          Vue d&apos;ensemble
+        </h2>
+        <dl className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {statistiques.map((statistique) => (
+            <div
+              className="rounded-2xl border border-aubergine/10 bg-white/65 p-6"
+              key={statistique.libelle}
+            >
+              <dt className="text-sm text-aubergine/75">
+                {statistique.libelle}
+              </dt>
+              <dd className="mt-3 font-serif text-4xl text-aubergine">
+                {statistique.valeur}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </section>
     </Conteneur>
   );
