@@ -152,6 +152,12 @@ async function ListeProjets({
             titre: true,
             descriptionCourte: true,
             imagePrincipale: true,
+            images: {
+              select: {
+                url: true,
+                texteAlt: true,
+              },
+            },
             categorie: { select: { nom: true } },
             technologies: {
               select: {
@@ -249,6 +255,11 @@ async function ListeProjets({
               <CarteProjet
                 categorie={projet.categorie.nom}
                 descriptionCourte={projet.descriptionCourte}
+                imagePrincipaleAlt={
+                  projet.images.find(
+                    (image) => image.url === projet.imagePrincipale,
+                  )?.texteAlt ?? null
+                }
                 imagePrincipale={projet.imagePrincipale || null}
                 key={projet.slug}
                 slug={projet.slug}

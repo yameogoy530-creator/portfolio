@@ -2,7 +2,6 @@ import Link from "next/link";
 import { signOut } from "@/auth";
 
 const rubriquesBientot = [
-  "Compétences",
   "Articles",
   "Messages",
   "Profil",
@@ -39,6 +38,14 @@ export default function MenuAdministration() {
               href="/admin/projets"
             >
               Projets
+            </Link>
+          </li>
+          <li>
+            <Link
+              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-aubergine hover:bg-lilas/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet md:w-full"
+              href="/admin/competences"
+            >
+              Compétences
             </Link>
           </li>
           {rubriquesBientot.map((rubrique) => (

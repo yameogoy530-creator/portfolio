@@ -22,6 +22,15 @@ export default async function ModifierProjetPage({
     prisma.project.findUnique({
       where: { id },
       include: {
+        images: {
+          orderBy: { ordre: "asc" },
+          select: {
+            id: true,
+            url: true,
+            texteAlt: true,
+            ordre: true,
+          },
+        },
         technologies: {
           include: {
             technologie: {
@@ -60,6 +69,8 @@ export default async function ModifierProjetPage({
           projet={{
             id: projet.id,
             titre: projet.titre,
+            imagePrincipale: projet.imagePrincipale,
+            images: projet.images,
             slug: projet.slug,
             descriptionCourte: projet.descriptionCourte,
             descriptionDetaillee: projet.descriptionDetaillee,

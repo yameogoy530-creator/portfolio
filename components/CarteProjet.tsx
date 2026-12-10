@@ -10,6 +10,7 @@ const fondsPastel = [
 type CarteProjetProps = {
   categorie: string;
   descriptionCourte: string;
+  imagePrincipaleAlt: string | null;
   imagePrincipale: string | null;
   slug: string;
   technologies: string[];
@@ -28,7 +29,10 @@ function imageAffichable(source: string | null): source is string {
 
   try {
     const url = new URL(source);
-    return url.protocol === "http:" || url.protocol === "https:";
+    return (
+      url.protocol === "https:" &&
+      url.hostname.endsWith(".public.blob.vercel-storage.com")
+    );
   } catch {
     return false;
   }
@@ -37,6 +41,7 @@ function imageAffichable(source: string | null): source is string {
 export default function CarteProjet({
   categorie,
   descriptionCourte,
+  imagePrincipaleAlt,
   imagePrincipale,
   slug,
   technologies,
@@ -44,7 +49,6 @@ export default function CarteProjet({
   titre,
 }: CarteProjetProps) {
   const afficherImage = imageAffichable(imagePrincipale);
-  const imageLocale = afficherImage && imagePrincipale.startsWith("/");
 
   return (
     <article
@@ -53,12 +57,11 @@ export default function CarteProjet({
       {afficherImage ? (
         <div className="relative aspect-[16/10] overflow-hidden bg-white/30">
           <Image
-            alt={`Image du projet ${titre}`}
+            alt={imagePrincipaleAlt?.trim() || titre}
             className="object-cover"
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             src={imagePrincipale}
-            unoptimized={!imageLocale}
           />
         </div>
       ) : null}

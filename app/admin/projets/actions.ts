@@ -1,5 +1,6 @@
 "use server";
 
+import { del } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -15,6 +16,18 @@ function actualiserProjetsPublics() {
   revalidatePath("/", "page");
   revalidatePath("/projets", "page");
   revalidatePath("/projets/[slug]", "page");
+}
+
+function estBlobPublic(urlValeur: string): boolean {
+  try {
+    const url = new URL(urlValeur);
+    return (
+      url.protocol === "https:" &&
+      url.hostname.endsWith(".public.blob.vercel-storage.com")
+    );
+  } catch {
+    return false;
+  }
 }
 
 type ProjetValide = {
@@ -251,7 +264,7 @@ export async function creerProjet(
       obtenirTechnologiesIds(donnees.technologies),
     ]);
 
-    await prisma.project.create({
+    const projet = await prisma.project.create({
       data: {
         titre: donnees.titre,
         slug: donnees.slug,
@@ -270,6 +283,7 @@ export async function creerProjet(
           },
         },
       },
+      select: { id: true },
     });
     revalidatePath("/admin/projets");
     revalidatePath("/admin");
@@ -280,6 +294,7 @@ export async function creerProjet(
         donnees.statut === statutProjet.publie
           ? "Projet publié."
           : "Projet enregistré en brouillon.",
+      projetId: projet.id,
     };
   } catch (erreur) {
     return { erreur: erreurEnFrancais(erreur) };
@@ -361,6 +376,26 @@ export async function supprimerProjet(
   }
 
   try {
+    const projet = await prisma.project.findUnique({
+      where: { id },
+      select: {
+        imagePrincipale: true,
+        images: { select: { url: true } },
+      },
+    });
+    if (!projet) {
+      return { erreur: "Le projet demandé n'existe plus." };
+    }
+
+    const urlsImages = [
+      projet.imagePrincipale,
+      ...projet.images.map((image) => image.url),
+    ];
+    const urlsBlob = Array.from(new Set(urlsImages.filter(estBlobPublic)));
+    if (urlsBlob.length > 0) {
+      await del(urlsBlob);
+    }
+
     await prisma.project.delete({ where: { id } });
   } catch (erreur) {
     return { erreur: erreurEnFrancais(erreur) };

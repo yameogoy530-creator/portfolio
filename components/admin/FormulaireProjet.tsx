@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import GestionImagesProjet from "@/components/admin/GestionImagesProjet";
 import {
   creerProjet,
   modifierProjet,
@@ -70,8 +71,11 @@ export default function FormulaireProjet({
     }));
   }
 
+  const projectId = projet?.id ?? etat.projetId;
+
   return (
-    <form action={formAction} className="space-y-7">
+    <div className="space-y-10">
+      <form action={formAction} className="space-y-7">
       {projet ? <input name="id" type="hidden" value={projet.id} /> : null}
 
       <div>
@@ -343,6 +347,21 @@ export default function FormulaireProjet({
           {etat.succes}
         </p>
       ) : null}
-    </form>
+      </form>
+      {projectId ? (
+        <GestionImagesProjet
+          images={projet?.images ?? []}
+          imagePrincipale={projet?.imagePrincipale ?? ""}
+          key={`${projectId}:${(projet?.images ?? [])
+            .map(({ id, url, ordre }) => `${id}:${url}:${ordre}`)
+            .join("|")}`}
+          projetId={projectId}
+        />
+      ) : (
+        <p className="border-t border-aubergine/15 pt-6 text-sm leading-6 text-aubergine/75">
+          Enregistrez d&apos;abord le projet pour pouvoir ajouter ses images.
+        </p>
+      )}
+    </div>
   );
 }

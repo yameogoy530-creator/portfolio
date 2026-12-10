@@ -27,8 +27,8 @@ export default async function NouveauProjetPage() {
           Ajouter un projet<span className="text-violet">.</span>
         </h1>
         <p className="mt-4 max-w-2xl leading-7 text-aubergine/80">
-          Les images ne sont pas encore gérées ici. Les liens vers GitHub et la
-          démonstration sont facultatifs.
+          Les liens vers GitHub et la démonstration sont facultatifs. Vous
+          pourrez ajouter les images après l&apos;enregistrement initial.
         </p>
       </header>
       <section

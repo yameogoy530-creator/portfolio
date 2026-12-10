@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Conteneur from "@/components/Conteneur";
@@ -21,6 +22,7 @@ async function obtenirProjetPublie(slug: string) {
       slug: true,
       descriptionCourte: true,
       descriptionDetaillee: true,
+      imagePrincipale: true,
       dateRealisation: true,
       lienGithub: true,
       lienDemo: true,
@@ -30,6 +32,14 @@ async function obtenirProjetPublie(slug: string) {
       technologies: {
         select: {
           technologie: { select: { nom: true } },
+        },
+      },
+      images: {
+        orderBy: { ordre: "asc" },
+        select: {
+          url: true,
+          texteAlt: true,
+          ordre: true,
         },
       },
     },
@@ -93,6 +103,23 @@ export default async function DetailProjetPage({ params }: ParametresProjet) {
           </p>
         </header>
 
+        {projet.imagePrincipale ? (
+          <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-3xl bg-lilas/50 sm:mt-10">
+            <Image
+              alt={
+                projet.images.find(
+                  (image) => image.url === projet.imagePrincipale,
+                )?.texteAlt?.trim() || projet.titre
+              }
+              className="object-cover"
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 896px"
+              src={projet.imagePrincipale}
+            />
+          </div>
+        ) : null}
+
         <div className="py-10 sm:py-12">
           <h2 className="font-serif text-2xl text-aubergine">
             À propos du projet
@@ -122,6 +149,40 @@ export default async function DetailProjetPage({ params }: ParametresProjet) {
                   {technologie.nom}
                 </li>
               ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {projet.images.filter(
+          (image) => image.url !== projet.imagePrincipale,
+        ).length > 0 ? (
+          <section
+            aria-labelledby="galerie-titre"
+            className="border-t border-aubergine/15 py-8"
+          >
+            <h2
+              className="font-serif text-2xl text-aubergine"
+              id="galerie-titre"
+            >
+              Captures d&apos;écran
+            </h2>
+            <ul className="mt-6 grid gap-5 sm:grid-cols-2">
+              {projet.images
+                .filter((image) => image.url !== projet.imagePrincipale)
+                .map((image) => (
+                  <li
+                    className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-lilas/50"
+                    key={image.url}
+                  >
+                    <Image
+                      alt={image.texteAlt?.trim() || projet.titre}
+                      className="object-cover"
+                      fill
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                      src={image.url}
+                    />
+                  </li>
+                ))}
             </ul>
           </section>
         ) : null}

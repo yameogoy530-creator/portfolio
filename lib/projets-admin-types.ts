@@ -1,7 +1,15 @@
 export type EtatFormulaireProjet = {
   erreur?: string;
   erreursChamps?: Record<string, string>;
+  projetId?: string;
   succes?: string;
+};
+
+export type ImageProjetAdmin = {
+  id: string;
+  url: string;
+  texteAlt: string | null;
+  ordre: number;
 };
 
 export type CategorieAdmin = {
@@ -12,6 +20,8 @@ export type CategorieAdmin = {
 export type ProjetFormulaireAdmin = {
   id: string;
   titre: string;
+  imagePrincipale: string;
+  images: ImageProjetAdmin[];
   slug: string;
   descriptionCourte: string;
   descriptionDetaillee: string;
