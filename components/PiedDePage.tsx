@@ -10,6 +10,7 @@ const liens = [
   { label: "À propos", href: "/a-propos" },
   { label: "Parcours", href: "/parcours" },
   { label: "Compétences", href: "/competences" },
+  { label: "Articles", href: "/articles" },
   { label: "Contact", href: "/contact" },
 ];
 

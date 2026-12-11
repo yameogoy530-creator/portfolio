@@ -37,6 +37,7 @@ async function AdministrationContenu() {
     projetsPublies,
     projetsBrouillons,
     competences,
+    articles,
     messages,
     messagesNonLus,
   ] = await Promise.all([
@@ -44,6 +45,7 @@ async function AdministrationContenu() {
       prisma.project.count({ where: { statut: "PUBLISHED" } }),
       prisma.project.count({ where: { statut: "DRAFT" } }),
       prisma.skill.count(),
+      prisma.article.count(),
       prisma.message.count(),
       prisma.message.count({ where: { lu: false } }),
     ]);
@@ -53,6 +55,7 @@ async function AdministrationContenu() {
     { libelle: "Projets publiés", valeur: projetsPublies },
     { libelle: "Brouillons", valeur: projetsBrouillons },
     { libelle: "Compétences", valeur: competences },
+    { libelle: "Articles", valeur: articles },
     { libelle: "Messages", valeur: messages },
     { libelle: "Messages non lus", valeur: messagesNonLus },
   ];

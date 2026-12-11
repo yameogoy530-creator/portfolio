@@ -2,10 +2,6 @@ import Link from "next/link";
 import { signOut } from "@/auth";
 import { prisma } from "@/lib/prisma";
 
-const rubriquesBientot = [
-  "Articles",
-];
-
 export default async function MenuAdministration() {
   const nombreMessagesNonLus = await prisma.message.count({
     where: { lu: false },
@@ -95,17 +91,14 @@ export default async function MenuAdministration() {
               ) : null}
             </Link>
           </li>
-          {rubriquesBientot.map((rubrique) => (
-            <li
-              className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-aubergine/55"
-              key={rubrique}
+          <li>
+            <Link
+              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-aubergine hover:bg-lilas/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet md:w-full"
+              href="/admin/articles"
             >
-              <span>{rubrique}</span>
-              <span className="rounded-full bg-lilas/70 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-aubergine/70">
-                Bientôt
-              </span>
-            </li>
-          ))}
+              Articles
+            </Link>
+          </li>
         </ul>
       </nav>
       <form action={deconnecter} className="mt-5 md:mt-10">

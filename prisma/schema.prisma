@@ -106,7 +106,11 @@ model Article {
   id               String        @id @default(uuid()) @db.Uuid
   titre            String
   slug             String        @unique
+  extrait          String        @default("") @db.VarChar(300)
   contenu          String        @db.Text
+  categorie        String?
+  imageCouverture  String?
+  texteAltImage    String?
   statut           ArticleStatus @default(DRAFT)
   datePublication  DateTime?
   createdAt        DateTime      @default(now())
