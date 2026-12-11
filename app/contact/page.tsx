@@ -7,9 +7,11 @@ import FormulaireContact from "@/components/FormulaireContact";
 import LiensSociauxPublics from "@/components/LiensSociauxPublics";
 import { prisma } from "@/lib/prisma";
 import { profileId } from "@/lib/profile-constants";
+import { absoluteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Contact",
+  alternates: { canonical: absoluteUrl("/contact") },
 };
 
 export default function ContactPage() {

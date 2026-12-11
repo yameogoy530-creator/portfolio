@@ -5,9 +5,11 @@ import Conteneur from "@/components/Conteneur";
 import EnTetePage from "@/components/EnTetePage";
 import CarteProjet from "@/components/CarteProjet";
 import { prisma } from "@/lib/prisma";
+import { absoluteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Projets",
+  alternates: { canonical: absoluteUrl("/projets") },
 };
 
 export const instant = false;

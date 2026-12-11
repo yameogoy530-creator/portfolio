@@ -3,9 +3,11 @@ import { io } from "next/cache";
 import Conteneur from "@/components/Conteneur";
 import EnTetePage from "@/components/EnTetePage";
 import { prisma } from "@/lib/prisma";
+import { absoluteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Parcours",
+  alternates: { canonical: absoluteUrl("/parcours") },
 };
 
 export const instant = false;

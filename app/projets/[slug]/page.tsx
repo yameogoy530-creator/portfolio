@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Conteneur from "@/components/Conteneur";
 import { prisma } from "@/lib/prisma";
+import { absoluteUrl } from "@/lib/seo";
 
 export const instant = false;
 
@@ -50,17 +51,38 @@ export async function generateMetadata({
   params,
 }: ParametresProjet): Promise<Metadata> {
   const { slug } = await params;
-  const projet = await obtenirProjetPublie(slug);
+  const [projet, parametres] = await Promise.all([
+    obtenirProjetPublie(slug),
+    prisma.settings.findUnique({
+      where: { id: "principal" },
+      select: { titreSite: true },
+    }),
+  ]);
 
   if (!projet) {
     return {
       title: "Projets",
+      alternates: { canonical: absoluteUrl("/projets") },
     };
   }
 
+  const url = absoluteUrl(`/projets/${encodeURIComponent(slug)}`);
+  const titreSite = parametres?.titreSite?.trim() || "Yannick | Portfolio";
   return {
     title: projet.titre,
     description: projet.descriptionCourte,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      locale: "fr_FR",
+      siteName: titreSite,
+      title: projet.titre,
+      description: projet.descriptionCourte,
+      url,
+      images: projet.imagePrincipale
+        ? [{ url: projet.imagePrincipale, alt: projet.titre }]
+        : [{ url: absoluteUrl("/opengraph-image"), alt: "Yannick" }],
+    },
   };
 }
 

@@ -5,9 +5,11 @@ import Conteneur from "@/components/Conteneur";
 import EnTetePage from "@/components/EnTetePage";
 import { prisma } from "@/lib/prisma";
 import { profileId } from "@/lib/profile-constants";
+import { absoluteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "À propos",
+  alternates: { canonical: absoluteUrl("/a-propos") },
 };
 
 export default function AProposPage() {

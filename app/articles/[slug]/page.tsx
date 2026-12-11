@@ -7,6 +7,7 @@ import { io } from "next/cache";
 import Conteneur from "@/components/Conteneur";
 import ContenuArticle, { calculerTempsLecture } from "@/components/ContenuArticle";
 import { prisma } from "@/lib/prisma";
+import { absoluteUrl } from "@/lib/seo";
 
 export const instant = false;
 
@@ -16,12 +17,45 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const article = await prisma.article.findFirst({
-    where: { slug, statut: "PUBLISHED" },
-    select: { titre: true, extrait: true },
-  });
+  const [article, parametres] = await Promise.all([
+    prisma.article.findFirst({
+      where: { slug, statut: "PUBLISHED" },
+      select: {
+        titre: true,
+        extrait: true,
+        imageCouverture: true,
+        texteAltImage: true,
+      },
+    }),
+    prisma.settings.findUnique({
+      where: { id: "principal" },
+      select: { titreSite: true },
+    }),
+  ]);
   if (!article) return { title: "Article introuvable" };
-  return { title: article.titre, description: article.extrait };
+
+  const url = absoluteUrl(`/articles/${encodeURIComponent(slug)}`);
+  const titreSite = parametres?.titreSite?.trim() || "Yannick | Portfolio";
+  const image = article.imageCouverture?.trim();
+  return {
+    title: article.titre,
+    description: article.extrait,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      locale: "fr_FR",
+      siteName: titreSite,
+      title: article.titre,
+      description: article.extrait,
+      url,
+      images: [
+        {
+          url: image || absoluteUrl("/opengraph-image"),
+          alt: article.texteAltImage?.trim() || article.titre,
+        },
+      ],
+    },
+  };
 }
 
 function dateFrancaise(date: Date): string {

@@ -6,9 +6,11 @@ import EnTetePage from "@/components/EnTetePage";
 import CarteArticle from "@/components/CarteArticle";
 import { io } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { absoluteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Articles",
+  alternates: { canonical: absoluteUrl("/articles") },
 };
 
 export const instant = false;
