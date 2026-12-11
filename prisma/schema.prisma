@@ -23,6 +23,12 @@ enum ArticleStatus {
   PUBLISHED
 }
 
+enum TypeParcoursEtape {
+  FORMATION
+  EXPERIENCE
+  REALISATION
+}
+
 model User {
   id               String   @id @default(uuid()) @db.Uuid
   email            String   @unique
@@ -161,4 +167,19 @@ model Settings {
   description String?  @db.VarChar(300)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model ParcoursEtape {
+  id          String            @id @default(uuid()) @db.Uuid
+  type        TypeParcoursEtape
+  titre       String
+  organisme   String?
+  lieu        String?
+  dateDebut   DateTime
+  dateFin     DateTime?
+  enCours     Boolean           @default(false)
+  description String?           @db.VarChar(2000)
+  visible     Boolean           @default(true)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
 }
