@@ -32,13 +32,20 @@ async function AdministrationContenu() {
     redirect("/admin/connexion");
   }
 
-  const [projetsTotal, projetsPublies, projetsBrouillons, competences, messages] =
-    await Promise.all([
+  const [
+    projetsTotal,
+    projetsPublies,
+    projetsBrouillons,
+    competences,
+    messages,
+    messagesNonLus,
+  ] = await Promise.all([
       prisma.project.count(),
       prisma.project.count({ where: { statut: "PUBLISHED" } }),
       prisma.project.count({ where: { statut: "DRAFT" } }),
       prisma.skill.count(),
       prisma.message.count(),
+      prisma.message.count({ where: { lu: false } }),
     ]);
 
   const statistiques = [
@@ -47,6 +54,7 @@ async function AdministrationContenu() {
     { libelle: "Brouillons", valeur: projetsBrouillons },
     { libelle: "Compétences", valeur: competences },
     { libelle: "Messages", valeur: messages },
+    { libelle: "Messages non lus", valeur: messagesNonLus },
   ];
 
   return (

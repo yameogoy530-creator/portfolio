@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { signOut } from "@/auth";
+import { prisma } from "@/lib/prisma";
 
 const rubriquesBientot = [
   "Articles",
-  "Messages",
   "Profil",
   "Paramètres",
 ];
 
-export default function MenuAdministration() {
+export default async function MenuAdministration() {
+  const nombreMessagesNonLus = await prisma.message.count({
+    where: { lu: false },
+  });
+
   async function deconnecter() {
     "use server";
     await signOut({ redirectTo: "/admin/connexion" });
@@ -46,6 +50,27 @@ export default function MenuAdministration() {
               href="/admin/competences"
             >
               Compétences
+            </Link>
+          </li>
+          <li>
+            <Link
+              aria-label={
+                nombreMessagesNonLus > 0
+                  ? `Messages, ${nombreMessagesNonLus} non lus`
+                  : "Messages"
+              }
+              className="inline-flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-sm font-medium text-aubergine hover:bg-lilas/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet md:w-full"
+              href="/admin/messages"
+            >
+              <span>Messages</span>
+              {nombreMessagesNonLus > 0 ? (
+                <span
+                  aria-hidden="true"
+                  className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-ocre/30 px-2 text-xs"
+                >
+                  {nombreMessagesNonLus}
+                </span>
+              ) : null}
             </Link>
           </li>
           {rubriquesBientot.map((rubrique) => (
