@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { cacheLife } from "next/cache";
+import { cacheLife, io } from "next/cache";
 import Conteneur from "@/components/Conteneur";
+import LiensSociauxPublics from "@/components/LiensSociauxPublics";
+import { prisma } from "@/lib/prisma";
 
 const liens = [
   { label: "Accueil", href: "/" },
@@ -19,11 +21,18 @@ async function getCurrentYear() {
 
 export default async function PiedDePage() {
   const annee = await getCurrentYear();
+  await io();
+  const liensSociaux = await prisma.socialLink.findMany({
+    where: { visible: true },
+    orderBy: [{ ordre: "asc" }, { libelle: "asc" }],
+    select: { id: true, plateforme: true, libelle: true, url: true },
+  });
 
   return (
     <footer className="border-t border-encre/15 bg-fond">
       <Conteneur>
-        <div className="flex flex-col gap-6 py-8 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-6 py-8">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-serif text-xl font-semibold">
               Yannick<span className="text-violet">.</span>
@@ -44,6 +53,12 @@ export default async function PiedDePage() {
               </Link>
             ))}
           </nav>
+          </div>
+          {liensSociaux.length > 0 ? (
+          <nav aria-label="Réseaux et liens professionnels">
+            <LiensSociauxPublics liens={liensSociaux} />
+          </nav>
+          ) : null}
         </div>
       </Conteneur>
     </footer>

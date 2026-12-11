@@ -128,19 +128,33 @@ model Message {
 }
 
 model Profile {
-  id          String   @id @default(uuid()) @db.Uuid
-  nom         String?
-  biographie  String?  @db.Text
-  photo       String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                  String   @id @default(uuid()) @db.Uuid
+  nom                 String?
+  accroche            String?
+  presentationCourte  String?  @db.Text
+  texteAPropos        String?  @map("biographie") @db.Text
+  photo               String?
+  photoAlt            String?
+  emailPublic         String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 }
 
 model SocialLink {
   id         String   @id @default(uuid()) @db.Uuid
-  nom        String
+  plateforme String   @default("")
+  libelle    String   @map("nom")
   url        String
   ordre      Int      @default(0)
+  visible    Boolean  @default(true)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+}
+
+model Settings {
+  id          String   @id @default("principal")
+  titreSite   String?
+  description String?  @db.VarChar(300)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

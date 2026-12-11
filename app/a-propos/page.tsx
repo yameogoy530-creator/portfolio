@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { io } from "next/cache";
 import Conteneur from "@/components/Conteneur";
 import EnTetePage from "@/components/EnTetePage";
+import { prisma } from "@/lib/prisma";
+import { profileId } from "@/lib/profile-constants";
 
 export const metadata: Metadata = {
   title: "À propos",
@@ -8,15 +12,43 @@ export const metadata: Metadata = {
 
 export default function AProposPage() {
   return (
+    <Suspense fallback={<ChargementAPropos />}>
+      <ContenuAPropos />
+    </Suspense>
+  );
+}
+
+function ChargementAPropos() {
+  return (
+    <>
+      <EnTetePage label="03 / À PROPOS" titre="À propos" />
+      <Conteneur>
+        <p className="mb-20 text-aubergine sm:mb-28">Chargement…</p>
+      </Conteneur>
+    </>
+  );
+}
+
+async function ContenuAPropos() {
+  await io();
+  const profil = await prisma.profile.findUnique({
+    where: { id: profileId },
+    select: { presentationCourte: true, texteAPropos: true },
+  });
+  const presentation =
+    profil?.presentationCourte?.trim() || "Contenu à venir";
+  const texteAPropos = profil?.texteAPropos?.trim() || "Contenu à venir";
+
+  return (
     <>
       <EnTetePage
         label="03 / À PROPOS"
         titre="À propos"
-        intro="Je suis Yannick, étudiant en informatique de gestion au Burkina Faso (niveau Bac+2). J'aime partir d'un problème concret et construire une solution claire."
+        intro={presentation}
       />
       <Conteneur>
-        <p className="mb-20 font-mono text-xs uppercase tracking-[0.16em] text-aubergine/75 sm:mb-28">
-          Contenu provisoire
+        <p className="mb-20 max-w-3xl whitespace-pre-wrap text-base leading-8 text-aubergine sm:mb-28 sm:text-lg">
+          {texteAPropos}
         </p>
       </Conteneur>
     </>

@@ -4,8 +4,6 @@ import { prisma } from "@/lib/prisma";
 
 const rubriquesBientot = [
   "Articles",
-  "Profil",
-  "Paramètres",
 ];
 
 export default async function MenuAdministration() {
@@ -50,6 +48,30 @@ export default async function MenuAdministration() {
               href="/admin/competences"
             >
               Compétences
+            </Link>
+          </li>
+          <li>
+            <Link
+              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-aubergine hover:bg-lilas/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet md:w-full"
+              href="/admin/profil"
+            >
+              Profil
+            </Link>
+          </li>
+          <li>
+            <Link
+              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-aubergine hover:bg-lilas/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet md:w-full"
+              href="/admin/liens"
+            >
+              Liens
+            </Link>
+          </li>
+          <li>
+            <Link
+              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-aubergine hover:bg-lilas/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet md:w-full"
+              href="/admin/parametres"
+            >
+              Paramètres
             </Link>
           </li>
           <li>

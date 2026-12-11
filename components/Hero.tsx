@@ -1,24 +1,43 @@
 import Image from "next/image";
 import Link from "next/link";
+import { io } from "next/cache";
 import Conteneur from "@/components/Conteneur";
+import { prisma } from "@/lib/prisma";
+import { profileId } from "@/lib/profile-constants";
 
-export default function Hero() {
+export default async function Hero() {
+  await io();
+  const profil = await prisma.profile.findUnique({
+    where: { id: profileId },
+    select: { nom: true, accroche: true, presentationCourte: true, photo: true, photoAlt: true },
+  });
+  const nomAffiche = profil?.nom?.trim() || "Yannick";
+  const accroche = profil?.accroche?.trim();
+  const presentation =
+    profil?.presentationCourte?.trim() ||
+    "Je suis Yannick. Je transforme des problèmes concrets en expériences web simples, soignées et accessibles.";
+
   return (
     <section className="flex min-h-full items-center py-14 sm:py-20">
       <Conteneur className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.8fr] lg:gap-20">
         <div>
           <p className="mb-6 font-mono text-xs uppercase tracking-[0.18em] text-aubergine sm:text-sm">
-            ÉTUDIANT EN INFORMATIQUE DE GESTION
+            {nomAffiche}
           </p>
           <h1 className="font-serif text-5xl leading-[1.08] tracking-[-0.04em] text-encre sm:text-6xl lg:text-7xl">
-            Des idées claires,
-            <span className="block italic text-violet">
-              des projets utiles.
-            </span>
+            {accroche ? (
+              <span className="block italic text-violet">{accroche}</span>
+            ) : (
+              <>
+                Des idées claires,
+                <span className="block italic text-violet">
+                  des projets utiles.
+                </span>
+              </>
+            )}
           </h1>
           <p className="mt-7 max-w-xl text-base leading-8 text-encre sm:text-lg">
-            Je suis Yannick. Je transforme des problèmes concrets en expériences
-            web simples, soignées et accessibles.
+            {presentation}
           </p>
           <div className="mt-9 flex flex-wrap gap-4">
             <Link
@@ -44,8 +63,12 @@ export default function Hero() {
           <figure className="relative z-10">
             <div className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-lg shadow-aubergine/10">
               <Image
-                src="/images/yannick.jpg"
-                alt="Portrait de Yannick"
+                src={profil?.photo || "/images/yannick.jpg"}
+                alt={
+                  profil?.photo
+                    ? profil.photoAlt?.trim() || `Portrait de ${nomAffiche}`
+                    : "Portrait de Yannick"
+                }
                 fill
                 preload
                 sizes="(max-width: 1024px) 80vw, 40vw"
