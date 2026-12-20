@@ -7,6 +7,7 @@ import CarteArticle from "@/components/CarteArticle";
 import { io } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl } from "@/lib/seo";
+import Apparition from "@/components/animations/Apparition";
 
 export const metadata: Metadata = {
   title: "Articles",
@@ -101,8 +102,10 @@ async function ListeArticles({
   return (
     <Conteneur>
       <div className="mb-20 grid gap-6 sm:grid-cols-2 lg:mb-28 lg:grid-cols-3">
-        {articles.map((article) => (
-          <CarteArticle article={article} key={article.slug} />
+        {articles.map((article, index) => (
+          <Apparition decalage={index * 0.08} key={article.slug}>
+            <CarteArticle article={article} />
+          </Apparition>
         ))}
       </div>
       {nombrePages > 1 ? (

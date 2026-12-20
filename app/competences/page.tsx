@@ -5,6 +5,7 @@ import Conteneur from "@/components/Conteneur";
 import EnTetePage from "@/components/EnTetePage";
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl } from "@/lib/seo";
+import Apparition from "@/components/animations/Apparition";
 
 export const metadata: Metadata = {
   title: "Compétences",
@@ -95,41 +96,42 @@ async function ListeCompetences() {
           </p>
         ) : (
           <div className="space-y-6">
-            {Array.from(groupes.entries()).map(([categorie, elements]) => (
-              <section
-                aria-labelledby={`competences-${elements[0].id}`}
-                className="rounded-3xl border border-aubergine/10 bg-white/40 p-6 sm:p-8"
-                key={categorie}
-              >
-                <h2
-                  className="font-serif text-2xl text-aubergine sm:text-3xl"
-                  id={`competences-${elements[0].id}`}
+            {Array.from(groupes.entries()).map(([categorie, elements], index) => (
+              <Apparition decalage={index * 0.08} key={categorie}>
+                <section
+                  aria-labelledby={`competences-${elements[0].id}`}
+                  className="rounded-3xl border border-aubergine/10 bg-white/40 p-6 sm:p-8"
                 >
-                  {categorie}
-                </h2>
-                <ul className="mt-5 divide-y divide-aubergine/10">
-                  {elements.map((competence) => {
-                    const statut = statuts[competence.statut];
-                    return (
-                      <li
-                        className="flex flex-wrap items-center justify-between gap-3 py-4"
-                        key={competence.id}
-                      >
-                        <span className="font-medium text-encre">
-                          {competence.nom}
-                        </span>
-                        <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-sm text-aubergine">
-                          <span
-                            aria-hidden="true"
-                            className={`h-2.5 w-2.5 rounded-full ${statut.couleur}`}
-                          />
-                          {statut.nom}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
+                  <h2
+                    className="font-serif text-2xl text-aubergine sm:text-3xl"
+                    id={`competences-${elements[0].id}`}
+                  >
+                    {categorie}
+                  </h2>
+                  <ul className="mt-5 divide-y divide-aubergine/10">
+                    {elements.map((competence) => {
+                      const statut = statuts[competence.statut];
+                      return (
+                        <li
+                          className="flex flex-wrap items-center justify-between gap-3 py-4"
+                          key={competence.id}
+                        >
+                          <span className="font-medium text-encre">
+                            {competence.nom}
+                          </span>
+                          <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-sm text-aubergine">
+                            <span
+                              aria-hidden="true"
+                              className={`h-2.5 w-2.5 rounded-full ${statut.couleur}`}
+                            />
+                            {statut.nom}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              </Apparition>
             ))}
           </div>
         )}

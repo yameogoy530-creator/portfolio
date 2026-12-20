@@ -6,6 +6,7 @@ import EnTetePage from "@/components/EnTetePage";
 import CarteProjet from "@/components/CarteProjet";
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl } from "@/lib/seo";
+import Apparition from "@/components/animations/Apparition";
 
 export const metadata: Metadata = {
   title: "Projets",
@@ -254,23 +255,24 @@ async function ListeProjets({
         <>
           <div className="mb-20 grid gap-6 sm:grid-cols-2 lg:mb-28 lg:grid-cols-3">
             {projets.map((projet, index) => (
-              <CarteProjet
-                categorie={projet.categorie.nom}
-                descriptionCourte={projet.descriptionCourte}
-                imagePrincipaleAlt={
-                  projet.images.find(
-                    (image) => image.url === projet.imagePrincipale,
-                  )?.texteAlt ?? null
-                }
-                imagePrincipale={projet.imagePrincipale || null}
-                key={projet.slug}
-                slug={projet.slug}
-                technologies={projet.technologies.map(
-                  ({ technologie }) => technologie.nom,
-                )}
-                teinte={(pageCourante - 1) * projetsParPage + index}
-                titre={projet.titre}
-              />
+              <Apparition decalage={index * 0.08} key={projet.slug}>
+                <CarteProjet
+                  categorie={projet.categorie.nom}
+                  descriptionCourte={projet.descriptionCourte}
+                  imagePrincipaleAlt={
+                    projet.images.find(
+                      (image) => image.url === projet.imagePrincipale,
+                    )?.texteAlt ?? null
+                  }
+                  imagePrincipale={projet.imagePrincipale || null}
+                  slug={projet.slug}
+                  technologies={projet.technologies.map(
+                    ({ technologie }) => technologie.nom,
+                  )}
+                  teinte={(pageCourante - 1) * projetsParPage + index}
+                  titre={projet.titre}
+                />
+              </Apparition>
             ))}
           </div>
           {nombrePages > 1 ? (

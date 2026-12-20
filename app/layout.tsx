@@ -6,6 +6,7 @@ import {
   JetBrains_Mono,
   Playfair_Display,
 } from "next/font/google";
+import { MotionConfig } from "motion/react";
 import EnTete from "@/components/EnTete";
 import PiedDePage from "@/components/PiedDePage";
 import { prisma } from "@/lib/prisma";
@@ -64,19 +65,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${dmSans.variable} ${playfairDisplay.variable} ${jetBrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-screen flex flex-col">
-        <a
-          className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-[100] focus-visible:rounded-lg focus-visible:bg-white focus-visible:px-4 focus-visible:py-3 focus-visible:font-medium focus-visible:text-aubergine focus-visible:shadow-lg"
-          href="#contenu"
-        >
-          Aller au contenu principal
-        </a>
-        <EnTete />
-        <main className="flex-1" id="contenu" tabIndex={-1}>
-          {children}
-        </main>
-        <Suspense fallback={null}>
-          <PiedDePage />
-        </Suspense>
+        <MotionConfig reducedMotion="user">
+          <a
+            className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-[100] focus-visible:rounded-lg focus-visible:bg-white focus-visible:px-4 focus-visible:py-3 focus-visible:font-medium focus-visible:text-aubergine focus-visible:shadow-lg"
+            href="#contenu"
+          >
+            Aller au contenu principal
+          </a>
+          <EnTete />
+          <main className="flex-1" id="contenu" tabIndex={-1}>
+            {children}
+          </main>
+          <Suspense fallback={null}>
+            <PiedDePage />
+          </Suspense>
+        </MotionConfig>
       </body>
     </html>
   );

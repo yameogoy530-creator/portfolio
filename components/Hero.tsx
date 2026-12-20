@@ -4,6 +4,7 @@ import { io } from "next/cache";
 import Conteneur from "@/components/Conteneur";
 import { prisma } from "@/lib/prisma";
 import { profileId } from "@/lib/profile-constants";
+import SphereLilas from "@/components/animations/SphereLilas";
 
 export default async function Hero() {
   await io();
@@ -56,10 +57,7 @@ export default async function Hero() {
         </div>
 
         <div className="relative mx-auto w-full max-w-[420px] pt-5 pr-5">
-          <div
-            aria-hidden="true"
-            className="absolute top-0 right-0 aspect-square w-2/3 rounded-full bg-lilas"
-          />
+          <SphereLilas />
           <figure className="relative z-10">
             <div className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-lg shadow-aubergine/10">
               <Image
