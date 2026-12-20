@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { signOut } from "@/auth";
+import { auth, signOut } from "@/auth";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 
 export default async function MenuAdministration() {
@@ -9,6 +10,10 @@ export default async function MenuAdministration() {
 
   async function deconnecter() {
     "use server";
+    const session = await auth();
+    if (!session?.user) {
+      redirect("/admin/connexion");
+    }
     await signOut({ redirectTo: "/admin/connexion" });
   }
 
