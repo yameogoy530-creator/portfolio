@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import Conteneur from "@/components/Conteneur";
+import { NOM_MARQUE } from "@/lib/marque";
 
 const liens = [
   { label: "Accueil", href: "/" },
@@ -15,6 +16,8 @@ const liens = [
   { label: "Articles", href: "/articles" },
   { label: "Contact", href: "/contact" },
 ];
+
+const [nomMarque, suffixeMarque] = NOM_MARQUE.split(".");
 
 export default function EnTete() {
   const pathname = usePathname();
@@ -50,11 +53,12 @@ export default function EnTete() {
         <div className="flex h-20 items-center justify-between">
           <Link
             href="/"
-            className="font-serif text-2xl font-semibold text-encre"
-            aria-label="Accueil — Yannick"
+            className="whitespace-nowrap font-serif text-2xl font-semibold text-encre"
+            aria-label="Yannick.dev, retour à l'accueil"
             onClick={() => setMenuOuvert(false)}
           >
-            Yannick<span className="text-violet">.</span>
+            {nomMarque}
+            <span className="text-violet">.{suffixeMarque}</span>
           </Link>
 
           <button

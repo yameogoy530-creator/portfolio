@@ -5,6 +5,7 @@ import Conteneur from "@/components/Conteneur";
 import { prisma } from "@/lib/prisma";
 import { profileId } from "@/lib/profile-constants";
 import SphereLilas from "@/components/animations/SphereLilas";
+import AnneeCourante from "@/components/AnneeCourante";
 
 export default async function Hero() {
   await io();
@@ -74,7 +75,7 @@ export default async function Hero() {
               />
             </div>
             <figcaption className="mt-4 text-center font-mono text-xs uppercase tracking-[0.18em] text-aubergine/70">
-              YANNICK · 2026
+              YANNICK · <AnneeCourante />
             </figcaption>
           </figure>
           <span

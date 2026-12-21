@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { NOM_MARQUE } from "@/lib/marque";
 
 export const size = {
   width: 1200,
@@ -32,7 +33,7 @@ export default function OpenGraphImage() {
             lineHeight: 1,
           }}
         >
-          Yannick
+          {NOM_MARQUE}
         </div>
         <div
           style={{

@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { cacheLife, io } from "next/cache";
+import { io } from "next/cache";
 import Conteneur from "@/components/Conteneur";
 import LiensSociauxPublics from "@/components/LiensSociauxPublics";
 import { prisma } from "@/lib/prisma";
+import AnneeCourante from "@/components/AnneeCourante";
+import { NOM_MARQUE } from "@/lib/marque";
 
 const liens = [
   { label: "Accueil", href: "/" },
@@ -14,14 +16,9 @@ const liens = [
   { label: "Contact", href: "/contact" },
 ];
 
-async function getCurrentYear() {
-  "use cache";
-  cacheLife("max");
-  return new Date().getFullYear();
-}
+const [nomMarque, suffixeMarque] = NOM_MARQUE.split(".");
 
 export default async function PiedDePage() {
-  const annee = await getCurrentYear();
   await io();
   const liensSociaux = await prisma.socialLink.findMany({
     where: { visible: true },
@@ -34,31 +31,36 @@ export default async function PiedDePage() {
       <Conteneur>
         <div className="flex flex-col gap-6 py-8">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="font-serif text-xl font-semibold">
-              Yannick<span className="text-violet">.</span>
-            </p>
-            <p className="mt-2 font-mono text-xs uppercase tracking-[0.16em] text-encre/70">
-              © {annee} — Portfolio personnel
-            </p>
-          </div>
-
-          <nav aria-label="Navigation secondaire" className="flex flex-wrap gap-x-5 gap-y-2">
-            {liens.map((lien) => (
+            <div>
               <Link
-                key={lien.href}
-                href={lien.href}
-                className="text-sm text-encre transition-colors hover:text-violet"
+                href="/"
+                className="whitespace-nowrap font-serif text-xl font-semibold text-encre"
+                aria-label="Yannick.dev, retour à l'accueil"
               >
-                {lien.label}
+                {nomMarque}
+                <span className="text-violet">.{suffixeMarque}</span>
               </Link>
-            ))}
-          </nav>
+              <p className="mt-2 font-mono text-xs uppercase tracking-[0.16em] text-encre/70">
+                © <AnneeCourante /> — Portfolio personnel
+              </p>
+            </div>
+
+            <nav aria-label="Navigation secondaire" className="flex flex-wrap gap-x-5 gap-y-2">
+              {liens.map((lien) => (
+                <Link
+                  key={lien.href}
+                  href={lien.href}
+                  className="text-sm text-encre transition-colors hover:text-violet"
+                >
+                  {lien.label}
+                </Link>
+              ))}
+            </nav>
           </div>
           {liensSociaux.length > 0 ? (
-          <nav aria-label="Réseaux et liens professionnels">
-            <LiensSociauxPublics liens={liensSociaux} />
-          </nav>
+            <nav aria-label="Réseaux et liens professionnels">
+              <LiensSociauxPublics liens={liensSociaux} />
+            </nav>
           ) : null}
         </div>
       </Conteneur>
