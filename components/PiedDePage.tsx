@@ -3,6 +3,7 @@ import { io } from "next/cache";
 import Conteneur from "@/components/Conteneur";
 import LiensSociauxPublics from "@/components/LiensSociauxPublics";
 import { prisma } from "@/lib/prisma";
+import { lectureSecurisee } from "@/lib/securise";
 import AnneeCourante from "@/components/AnneeCourante";
 import { NOM_MARQUE } from "@/lib/marque";
 
@@ -20,11 +21,15 @@ const [nomMarque, suffixeMarque] = NOM_MARQUE.split(".");
 
 export default async function PiedDePage() {
   await io();
-  const liensSociaux = await prisma.socialLink.findMany({
-    where: { visible: true },
-    orderBy: [{ ordre: "asc" }, { libelle: "asc" }],
-    select: { id: true, plateforme: true, libelle: true, url: true },
-  });
+  const liensSociaux = await lectureSecurisee(
+    () =>
+      prisma.socialLink.findMany({
+        where: { visible: true },
+        orderBy: [{ ordre: "asc" }, { libelle: "asc" }],
+        select: { id: true, plateforme: true, libelle: true, url: true },
+      }),
+    [],
+  );
 
   return (
     <footer className="border-t border-encre/15 bg-fond">

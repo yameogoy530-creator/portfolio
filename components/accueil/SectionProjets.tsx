@@ -4,6 +4,7 @@ import Conteneur from "@/components/Conteneur";
 import CarteProjet from "@/components/CarteProjet";
 import { prisma } from "@/lib/prisma";
 import Apparition from "@/components/animations/Apparition";
+import { lectureSecurisee } from "@/lib/securise";
 
 export default function SectionProjets() {
   return (
@@ -52,29 +53,33 @@ function ChargementProjets() {
 }
 
 async function ProjetsRecents() {
-  const projets = await prisma.project.findMany({
-    where: { statut: "PUBLISHED" },
-    orderBy: [{ dateRealisation: "desc" }, { ordre: "asc" }],
-    take: 3,
-    select: {
-      slug: true,
-      titre: true,
-      descriptionCourte: true,
-      imagePrincipale: true,
-      images: {
+  const projets = await lectureSecurisee(
+    () =>
+      prisma.project.findMany({
+        where: { statut: "PUBLISHED" },
+        orderBy: [{ dateRealisation: "desc" }, { ordre: "asc" }],
+        take: 3,
         select: {
-          url: true,
-          texteAlt: true,
+          slug: true,
+          titre: true,
+          descriptionCourte: true,
+          imagePrincipale: true,
+          images: {
+            select: {
+              url: true,
+              texteAlt: true,
+            },
+          },
+          categorie: { select: { nom: true } },
+          technologies: {
+            select: {
+              technologie: { select: { nom: true } },
+            },
+          },
         },
-      },
-      categorie: { select: { nom: true } },
-      technologies: {
-        select: {
-          technologie: { select: { nom: true } },
-        },
-      },
-    },
-  });
+      }),
+    [],
+  );
 
   if (projets.length === 0) {
     return (

@@ -9,6 +9,7 @@ import {
 import { MotionConfig } from "motion/react";
 import EnTete from "@/components/EnTete";
 import PiedDePage from "@/components/PiedDePage";
+import { lectureSecurisee } from "@/lib/securise";
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl, metadataBase } from "@/lib/seo";
 import "./globals.css";
@@ -31,11 +32,16 @@ const jetBrainsMono = JetBrains_Mono({
 
 export async function generateMetadata(): Promise<Metadata> {
   await io();
-  const parametres = await prisma.settings.findUnique({
-    where: { id: "principal" },
-    select: { titreSite: true, description: true },
-  });
-  const titreSite = parametres?.titreSite?.trim() || "Yannick | Portfolio";
+  const parametres = await lectureSecurisee(
+    () =>
+      prisma.settings.findUnique({
+        where: { id: "principal" },
+        select: { titreSite: true, description: true },
+      }),
+    null,
+  );
+  const titreSite =
+    parametres?.titreSite?.trim() || "yannick.dev | Portfolio";
   const description =
     parametres?.description?.trim() ||
     "Portfolio d'étudiant en informatique de gestion.";

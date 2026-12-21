@@ -4,15 +4,26 @@ import { io } from "next/cache";
 import Conteneur from "@/components/Conteneur";
 import { prisma } from "@/lib/prisma";
 import { profileId } from "@/lib/profile-constants";
+import { lectureSecurisee } from "@/lib/securise";
 import SphereLilas from "@/components/animations/SphereLilas";
 import AnneeCourante from "@/components/AnneeCourante";
 
 export default async function Hero() {
   await io();
-  const profil = await prisma.profile.findUnique({
-    where: { id: profileId },
-    select: { nom: true, accroche: true, presentationCourte: true, photo: true, photoAlt: true },
-  });
+  const profil = await lectureSecurisee(
+    () =>
+      prisma.profile.findUnique({
+        where: { id: profileId },
+        select: {
+          nom: true,
+          accroche: true,
+          presentationCourte: true,
+          photo: true,
+          photoAlt: true,
+        },
+      }),
+    null,
+  );
   const nomAffiche = profil?.nom?.trim() || "Yannick";
   const accroche = profil?.accroche?.trim();
   const presentation =

@@ -5,6 +5,7 @@ import Conteneur from "@/components/Conteneur";
 import EnTetePage from "@/components/EnTetePage";
 import { prisma } from "@/lib/prisma";
 import { profileId } from "@/lib/profile-constants";
+import { lectureSecurisee } from "@/lib/securise";
 import { absoluteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -33,10 +34,14 @@ function ChargementAPropos() {
 
 async function ContenuAPropos() {
   await io();
-  const profil = await prisma.profile.findUnique({
-    where: { id: profileId },
-    select: { presentationCourte: true, texteAPropos: true },
-  });
+  const profil = await lectureSecurisee(
+    () =>
+      prisma.profile.findUnique({
+        where: { id: profileId },
+        select: { presentationCourte: true, texteAPropos: true },
+      }),
+    null,
+  );
   const presentation =
     profil?.presentationCourte?.trim() || "Contenu à venir";
   const texteAPropos = profil?.texteAPropos?.trim() || "Contenu à venir";

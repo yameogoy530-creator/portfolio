@@ -4,6 +4,7 @@ import Conteneur from "@/components/Conteneur";
 import CarteArticle from "@/components/CarteArticle";
 import { prisma } from "@/lib/prisma";
 import Apparition from "@/components/animations/Apparition";
+import { lectureSecurisee } from "@/lib/securise";
 
 export default function SectionArticles() {
   return (
@@ -14,23 +15,27 @@ export default function SectionArticles() {
 }
 
 async function ArticlesRecents() {
-  const articles = await prisma.article.findMany({
-    where: { statut: "PUBLISHED" },
-    orderBy: [
-      { datePublication: { sort: "desc", nulls: "last" } },
-      { createdAt: "desc" },
-    ],
-    take: 3,
-    select: {
-      slug: true,
-      titre: true,
-      extrait: true,
-      categorie: true,
-      datePublication: true,
-      imageCouverture: true,
-      texteAltImage: true,
-    },
-  });
+  const articles = await lectureSecurisee(
+    () =>
+      prisma.article.findMany({
+        where: { statut: "PUBLISHED" },
+        orderBy: [
+          { datePublication: { sort: "desc", nulls: "last" } },
+          { createdAt: "desc" },
+        ],
+        take: 3,
+        select: {
+          slug: true,
+          titre: true,
+          extrait: true,
+          categorie: true,
+          datePublication: true,
+          imageCouverture: true,
+          texteAltImage: true,
+        },
+      }),
+    [],
+  );
 
   if (articles.length === 0) return null;
 

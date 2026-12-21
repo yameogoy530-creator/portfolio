@@ -7,6 +7,7 @@ import FormulaireContact from "@/components/FormulaireContact";
 import LiensSociauxPublics from "@/components/LiensSociauxPublics";
 import { prisma } from "@/lib/prisma";
 import { profileId } from "@/lib/profile-constants";
+import { lectureSecurisee } from "@/lib/securise";
 import { absoluteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -36,15 +37,23 @@ function ChargementContact() {
 async function ContenuContact() {
   await io();
   const [liens, profil] = await Promise.all([
-    prisma.socialLink.findMany({
-      where: { visible: true },
-      orderBy: [{ ordre: "asc" }, { libelle: "asc" }],
-      select: { id: true, plateforme: true, libelle: true, url: true },
-    }),
-    prisma.profile.findUnique({
-      where: { id: profileId },
-      select: { emailPublic: true },
-    }),
+    lectureSecurisee(
+      () =>
+        prisma.socialLink.findMany({
+          where: { visible: true },
+          orderBy: [{ ordre: "asc" }, { libelle: "asc" }],
+          select: { id: true, plateforme: true, libelle: true, url: true },
+        }),
+      [],
+    ),
+    lectureSecurisee(
+      () =>
+        prisma.profile.findUnique({
+          where: { id: profileId },
+          select: { emailPublic: true },
+        }),
+      null,
+    ),
   ]);
   const liensAffiches = [
     ...liens,

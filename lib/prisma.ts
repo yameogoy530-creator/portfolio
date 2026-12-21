@@ -14,7 +14,12 @@ const globalForPrisma = globalThis as typeof globalThis & {
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    adapter: new PrismaPg({ connectionString }),
+    adapter: new PrismaPg({
+      connectionString,
+      connectionTimeoutMillis: 8_000,
+      max: 5,
+      idleTimeoutMillis: 10_000,
+    }),
   });
 
 if (process.env.NODE_ENV !== "production") {
