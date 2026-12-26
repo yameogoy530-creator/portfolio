@@ -7,6 +7,7 @@ import CarteProjet from "@/components/CarteProjet";
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl } from "@/lib/seo";
 import Apparition from "@/components/animations/Apparition";
+import { filtreProjetPublie } from "@/lib/projets-publics";
 
 export const metadata: Metadata = {
   title: "Projets",
@@ -89,7 +90,7 @@ async function ListeProjets({
 
   const [nombreProjetsPublies, categories, technologies, nombreResultats] =
     await Promise.all([
-      prisma.project.count({ where: { statut: "PUBLISHED" } }),
+      prisma.project.count({ where: filtreProjetPublie() }),
       prisma.category.findMany({
         where: { projets: { some: { statut: "PUBLISHED" } } },
         orderBy: { nom: "asc" },
@@ -108,7 +109,7 @@ async function ListeProjets({
         ? Promise.resolve(0)
         : prisma.project.count({
             where: {
-              statut: "PUBLISHED",
+              ...filtreProjetPublie(),
               ...(categorieId ? { categorieId } : {}),
               ...(technologieId
                 ? { technologies: { some: { technologieId } } }
@@ -141,7 +142,7 @@ async function ListeProjets({
     nombreResultats > 0
       ? await prisma.project.findMany({
           where: {
-            statut: "PUBLISHED",
+            ...filtreProjetPublie(),
             ...(categorieId ? { categorieId } : {}),
             ...(technologieId
               ? { technologies: { some: { technologieId } } }

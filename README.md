@@ -71,7 +71,12 @@ Le script demande l'adresse e-mail et le nouveau mot de passe de façon interact
 ```powershell
 npm run lint
 npm run build
+npm test
 ```
+
+`npm test` exécute les tests de validation et démarre temporairement le serveur de production sur un port local libre pour vérifier les redirections des pages d'administration sans session. Il faut donc lancer `npm run build` avant les tests. Les tests ne créent pas de données et ne se connectent pas à la base.
+
+La limitation anti-spam qui enregistre les messages nécessite une base PostgreSQL de test isolée pour être vérifiée en intégration ; ne lancez pas de tests d'écriture sur la base de production.
 
 ## Déploiement sur Vercel
 

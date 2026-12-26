@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { io } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl } from "@/lib/seo";
+import { filtreProjetPublie } from "@/lib/projets-publics";
 
 const pagesPubliques = [
   "/",
@@ -17,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await io();
   const [projets, articles] = await Promise.all([
     prisma.project.findMany({
-      where: { statut: "PUBLISHED" },
+      where: filtreProjetPublie(),
       select: { slug: true, updatedAt: true },
     }),
     prisma.article.findMany({

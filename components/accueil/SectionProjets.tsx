@@ -5,6 +5,7 @@ import CarteProjet from "@/components/CarteProjet";
 import { prisma } from "@/lib/prisma";
 import Apparition from "@/components/animations/Apparition";
 import { lectureSecurisee } from "@/lib/securise";
+import { filtreProjetPublie } from "@/lib/projets-publics";
 
 export default function SectionProjets() {
   return (
@@ -56,7 +57,7 @@ async function ProjetsRecents() {
   const projets = await lectureSecurisee(
     () =>
       prisma.project.findMany({
-        where: { statut: "PUBLISHED" },
+        where: filtreProjetPublie(),
         orderBy: [{ dateRealisation: "desc" }, { ordre: "asc" }],
         take: 3,
         select: {

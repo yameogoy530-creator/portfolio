@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Conteneur from "@/components/Conteneur";
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl } from "@/lib/seo";
+import { filtreProjetPublie } from "@/lib/projets-publics";
 
 export const instant = false;
 
@@ -14,10 +15,7 @@ type ParametresProjet = {
 
 async function obtenirProjetPublie(slug: string) {
   return prisma.project.findFirst({
-    where: {
-      slug,
-      statut: "PUBLISHED",
-    },
+    where: filtreProjetPublie(slug),
     select: {
       titre: true,
       slug: true,
